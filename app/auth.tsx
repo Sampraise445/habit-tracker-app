@@ -1,8 +1,10 @@
 
 import React from "react";
+import { useRouter } from "expo-router";
 import { KeyboardAvoidingView, Platform, View, StyleSheet } from "react-native";
 import { TextInput, Text, Button, useTheme} from "react-native-paper";
 import { useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 
 const AuthScreen = () => {
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
@@ -11,6 +13,9 @@ const [password, setPassword] = useState<string>("")
 const [error, setError] = useState<string | null>("")
 
 const theme = useTheme()
+const router = useRouter()
+
+const {signIn, signUp} = useAuth()
 
   const handleAuth = async () => {
 if (!email || !password) {
@@ -25,6 +30,21 @@ if(password.length < 6) {
 
 setError(null);
 
+if (isSignUp) {
+ const error = await signUp(email, password)
+ if (error) {
+  setError(error)
+  return
+ }
+} else {
+ const error = await signIn(email, password)
+ if (error) {
+  setError(error)
+  return;
+ }
+
+ router.replace("/")
+}
      
 
 
@@ -46,6 +66,7 @@ setError(null);
           keyboardType="email-address"
           placeholder="examplelog@gmaile.com"
           mode="outlined"
+          value={email}
           style={styles.input}
           onChangeText={setEmail}
         />
@@ -54,9 +75,10 @@ setError(null);
         style={styles.input}
           label="password"
           autoCapitalize="none"
-          keyboardType="email-address"
           placeholder="your password"
           mode="outlined"
+          secureTextEntry={true}
+          value={password}
           onChangeText={setPassword}
         />
 

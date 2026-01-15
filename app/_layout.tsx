@@ -1,3 +1,4 @@
+import { AuthProvider } from "@/lib/auth-context";
 import { useRouter, Stack  } from "expo-router";
 import {useEffect} from "react";
 import React from 'react';
@@ -25,10 +26,12 @@ function RouterGuard({ children}: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   return(
+    <AuthProvider>
     <RouterGuard>
     <Stack>
       <Stack.Screen  name="(tabs)" options={{ headerShown: false}}/>
        </Stack>
        </RouterGuard>
+       </AuthProvider>
   )
 }
