@@ -1,18 +1,39 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 import { account } from "@/lib/appwrite";
 import { ID, Models } from "react-native-appwrite";
 
 type AuthContextType = {
-  user: Models.User<Models.Preferences> | null
+  user: Models.User<Models.Preferences> | null;
+  isLoadingUser: boolean;
   signUp: (email: string, password: string) => Promise<string | null>;
   signIn: (email: string, password: string) => Promise<string | null>;
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<Models.User<Models.Preferences> | null>()
+  const [user, setUser] = useState<Models.User<Models.Preferences> | null>(
+    null
+  );
+
+  const [isLoadingUser, setIsLoadingUser] = useState<boolean>(true);
+
+  useEffect(() => {
+    getUser();
+  }, []);
+
+  const getUser = async () => {
+    try {
+      const session = await account.get();
+      setUser(session);
+    } catch (error) {
+      setUser(null);
+    } finally {
+      setIsLoadingUser(false);
+    }
+  };
 
   const signUp = async (email: string, password: string) => {
     try {
@@ -32,6 +53,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       // Using object parameter syntax (recommended over deprecated positional parameters)
       await account.createEmailPasswordSession({ email, password });
+      const session = await account.get();
+      setUser(session);
       return null;
     } catch (error) {
       if (error instanceof Error) {
@@ -42,8 +65,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signOut = async () => {
+    try {
+      await account.deleteSession("current");
+      setUser(null);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, signUp, signIn }}>
+    <AuthContext.Provider
+      value={{ user, signOut, isLoadingUser, signUp, signIn }}>
       {children}
     </AuthContext.Provider>
   );
