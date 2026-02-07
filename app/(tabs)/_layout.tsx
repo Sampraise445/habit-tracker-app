@@ -1,32 +1,64 @@
 import { Tabs } from "expo-router"
 import React from "react"
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import AntDesign from '@expo/vector-icons/AntDesign';
-import Entypo from '@expo/vector-icons/Entypo';
+import {MaterialCommunityIcons} from "@expo/vector-icons"
+
 
 
 const TabsLayout = () => {
   return(
-<Tabs screenOptions={{tabBarActiveTintColor: "coral"}}>
+<Tabs screenOptions={{
+  headerStyle:{ backgroundColor: "#f5f5f5"},
+  headerShadowVisible: false,
+  tabBarStyle: {
+    backgroundColor: "#f5f5f5",
+    borderTopWidth: 0,
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  tabBarActiveTintColor: "#6200ee",
+  tabBarInactiveTintColor: "#666666",
+  }}>
 
-<Tabs.Screen name="index" options={{title: 'Home',
-tabBarIcon: ({color, focused}) => {
-  return focused ? (
-  <FontAwesome name="home" size={24} color={color} />
-  ) : (
-    <AntDesign name="home" size={24} color="black" />
-  );
-},
+  <Tabs.Screen 
+name="index" 
+options={{title: 'Todays Habit',
+tabBarIcon: ({color, size}) => (
+  <MaterialCommunityIcons
+  name="calendar-today"
+  size={size}
+  color={color}
+  />
+)
+}
+} />
+    
+    
+    
+
+<Tabs.Screen 
+name="streaks" 
+options={{title: 'Streaks',
+tabBarIcon: ({color, size}) => (
+  <MaterialCommunityIcons
+  name="chart-line"
+  size={size}
+  color={color}
+  />
+)
 }
 } />
 
-<Tabs.Screen name="login" options={{title:"Login",
-  tabBarIcon: ({color, focused}) => {
-    return focused ? (<Entypo name="link" size={24} color={color} />
+<Tabs.Screen 
+name="add_habit" 
+options={{title:"Add-habit",
+  tabBarIcon: ({color, size}) => (
+<MaterialCommunityIcons 
+name="plus-circle"
+size={size}
+color={color}
 
-    ): (<AntDesign name="link" size={24} color="black" />)
-
-  },
+/>
+  )
 }}/>
 
 </Tabs> 
